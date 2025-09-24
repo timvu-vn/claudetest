@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EFL Learning Platform - MVP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/recharts@2.5.0/dist/Recharts.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-in { animation: slideIn 0.3s ease-out; }
+        .animate-pulse { animation: pulse 2s infinite; }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out; }
+        .recording { animation: pulse 1.5s infinite; background: #ef4444; }
+        .wave-bar {
+            width: 4px;
+            background: #3b82f6;
+            margin: 0 2px;
+            transition: height 0.1s;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useCallback } = React;
+        
+        // Mock Data
+        const MOCK_COURSES = [
+            {
+                id: 1,
+                title: "Pronunciation Mastery",
+                description: "Master English pronunciation with AI-powered feedback",
+                thumbnail: "🗣️",
+                difficulty: "beginner",
+                lessons: 12,
+                duration: "6 hours",
+                progress: 35
+            },
+            {
+                id: 2,
+                title: "Business English",
+                description: "Professional communication for the workplace",
+                thumbnail: "💼",
+                difficulty: "intermediate",
+                lessons: 20,
+                duration: "10 hours",
+                progress: 0
+            },
+            {
+                id: 3,
+                title: "Daily Conversations",
+                description: "Common phrases and expressions for everyday life",
+                thumbnail: "💬",
+                difficulty: "beginner",
+                lessons: 15,
+                duration: "7 hours",
+                progress: 80
+            }
+        ];
+        
+        const MOCK_SENTENCES = [
+            { id: 1, text: "Hello, how are you today?", vietnamese: "Xin chào, hôm nay bạn thế nào?", phonetic: "/həˈloʊ haʊ ɑr ju təˈdeɪ/" },
+            { id: 2, text: "Thank you very much", vietnamese: "Cảm ơn rất nhiều", phonetic: "/θæŋk ju ˈvɛri mʌtʃ/" },
+            { id: 3, text: "Where is the nearest restaurant?", vietnamese: "Nhà hàng gần nhất ở đâu?", phonetic: "/wɛr ɪz ðə ˈnɪrəst ˈrɛstərɑnt/" },
+            { id: 4, text: "I would like to order coffee", vietnamese: "Tôi muốn gọi cà phê", phonetic: "/aɪ wʊd laɪk tu ˈɔrdər ˈkɔfi/" },
+            { id: 5, text: "Nice to meet you", vietnamese: "Rất vui được gặp bạn", phonetic: "/naɪs tu mit ju/" }
+        ];
+        
+        const VOCABULARY_SETS = [
+            {
+                id: 1,
+                title: "Common Verbs",
+                category: "Grammar",
+                words: [
+                    { english: "eat", vietnamese: "ăn", audio: "🔊" },
+                    { english: "drink", vietnamese: "uống", audio: "🔊" },
+                    { english: "sleep", vietnamese: "ngủ", audio: "🔊" },
+                    { english: "work", vietnamese: "làm việc", audio: "🔊" },
+                    { english: "study", vietnamese: "học", audio: "🔊" }
+                ]
+            },
+            {
+                id: 2,
+                title: "Office Vocabulary",
+                category: "Business",
+                words: [
+                    { english: "meeting", vietnamese: "cuộc họp", audio: "🔊" },
+                    { english: "deadline", vietnamese: "hạn chót", audio: "🔊" },
+                    { english: "report", vietnamese: "báo cáo", audio: "🔊" },
+                    { english: "colleague", vietnamese: "đồng nghiệp", audio: "🔊" },
+                    { english: "project", vietnamese: "dự án", audio: "🔊" }
+                ]
+            }
+        ];
+        
+        const AI_CONVERSATION_TOPICS = [
+            { id: 1, title: "At the Restaurant", icon: "🍽️", difficulty: "beginner" },
+            { id: 2, title: "Job Interview", icon: "💼", difficulty: "intermediate" },
+            { id: 3, title: "Travel Planning", icon: "✈️", difficulty: "beginner" },
+            { id: 4, title: "Doctor's Appointment", icon: "🏥", difficulty: "intermediate" },
+            { id: 5, title: "Shopping", icon: "🛍️", difficulty: "beginner" }
+        ];
+        
+        // Components
+        const Navbar = ({ user, currentView, setCurrentView, onLogout }) => {
+            return (
+                <nav className="bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="flex justify-between items-center h-16">
+                            <div className="flex items-center space-x-8">
+                                <div className="flex items-center">
+                                    <span className="text-2xl font-bold">EFL Platform</span>
+                                    <span className="ml-2 text-xs bg-yellow-400 text-black px-2 py-1 rounded">MVP</span>
+                                </div>
+                                <div className="hidden md:flex space-x-4">
+                                    <button
+                                        onClick={() => setCurrentView('dashboard')}
+                                        className={`px-3 py-2 rounded-md text-sm font-medium transition ${currentView === 'dashboard' ? 'bg-white/20' : 'hover:bg-white/10'}`}
+                                    >
+                                        <i className="fas fa-home mr-2"></i>Dashboard
+                                    </button>
+                                    <button
+                                        onClick={() => setCurrentView('courses')}
+                                        className={`px-3 py-2 rounded-md text-sm font-medium transition ${currentView === 'courses' ? 'bg-white/20' : 'hover:bg-white/10'}`}
+                                    >
+                                        <i className="fas fa-book mr-2"></i>Courses
+                                    </button>
+                                    <button
+                                        onClick={() => setCurrentView('pronunciation')}
+                                        className={`px-3 py-2 rounded-md text-sm font-medium transition ${currentView === 'pronunciation' ? 'bg-white/20' : 'hover:bg-white/10'}`}
+                                    >
+                                        <i className="fas fa-microphone mr-2"></i>Pronunciation
+                                    </button>
+                                    <button
+                                        onClick={() => setCurrentView('conversation')}
+                                        className={`px-3 py-2 rounded-md text-sm font-medium transition ${currentView === 'conversation' ? 'bg-white/20' : 'hover:bg-white/10'}`}
+                                    >
+                                        <i className="fas fa-comments mr-2"></i>AI Chat
+                                    </button>
+                                    <button
+                                        onClick={() => setCurrentView('vocabulary')}
+                                        className={`px-3 py-2 rounded-md text-sm font-medium transition ${currentView === 'vocabulary' ? 'bg-white/20' : 'hover:bg-white/10'}`}
+                                    >
+                                        <i className="fas fa-gamepad mr-2"></i>Vocabulary
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="flex items-center space-x-4">
+                                <div className="flex items-center space-x-2">
+                                    <span className="text-sm">🔥 7 day streak</span>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <span className="text-sm font-medium">{user.name}</span>
+                                    <button
+                                        onClick={onLogout}
+                                        className="bg-white/20 hover:bg-white/30 px-3 py-1 rounded text-sm transition"
+                                    >
+                                        Logout
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+            );
+        };
+        
+        const Dashboard = ({ user }) => {
+            const stats = {
+                totalPractices: 45,
+                averageScore: 82,
+                streakDays: 7,
+                completedLessons: 15
+            };
+            
+            const recentActivity = [
+                { date: "Today", activity: "Pronunciation Practice", score: 85 },
+                { date: "Yesterday", activity: "Business Vocabulary Quiz", score: 92 },
+                { date: "2 days ago", activity: "AI Conversation - Restaurant", score: 78 },
+                { date: "3 days ago", activity: "Daily Phrases Lesson", score: 88 }
+            ];
+            
+            return (
+                <div className="animate-fade-in">
+                    <div className="mb-8">
+                        <h1 className="text-3xl font-bold text-gray-800 mb-2">Welcome back, {user.name}! 👋</h1>
+                        <p className="text-gray-600">Keep up the great work! You're making excellent progress.</p>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div className="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-xl p-6 shadow-lg">
+                            <div className="flex items-center justify-between mb-2">
+                                <span className="text-blue-100">Total Practices</span>
+                                <i className="fas fa-chart-line text-2xl text-blue-200"></i>
+                            </div>
+                            <div className="text-3xl font-bold">{stats.totalPractices}</div>
+                            <div className="text-sm text-blue-100 mt-2">+5 this week</div>
+                        </div>
+                        
+                        <div className="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-xl p-6 shadow-lg">
+                            <div className="flex items-center justify-between mb-2">
+                                <span className="text-green-100">Average Score</span>
+                                <i className="fas fa-trophy text-2xl text-green-200"></i>
+                            </div>
+                            <div className="text-3xl font-bold">{stats.averageScore}%</div>
+                            <div className="text-sm text-green-100 mt-2">+3% improvement</div>
+                        </div>
+                        
+                        <div className="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-xl p-6 shadow-lg">
+                            <div className="flex items-center justify-between mb-2">
+                                <span className="text-orange-100">Streak Days</span>
+                                <i className="fas fa-fire text-2xl text-orange-200"></i>
+                            </div>
+                            <div className="text-3xl font-bold">{stats.streakDays}</div>
+                            <div className="text-sm text-orange-100 mt-2">Keep it up!</div>
+                        </div>
+                        
+                        <div className="bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-xl p-6 shadow-lg">
+                            <div className="flex items-center justify-between mb-2">
+                                <span className="text-purple-100">Completed</span>
+                                <i className="fas fa-check-circle text-2xl text-purple-200"></i>
+                            </div>
+                            <div className="text-3xl font-bold">{stats.completedLessons}</div>
+                            <div className="text-sm text-purple-100 mt-2">Lessons finished</div>
+                        </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div className="bg-white rounded-xl shadow-lg p-6">
+                            <h2 className="text-xl font-bold text-gray-800 mb-4">Recent Activity</h2>
+                            <div className="space-y-3">
+                                {recentActivity.map((item, index) => (
+                                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                                        <div>
+                                            <div className="font-medium text-gray-800">{item.activity}</div>
+                                            <div className="text-sm text-gray-500">{item.date}</div>
+                                        </div>
+                                        <div className={`text-lg font-bold ${item.score >= 80 ? 'text-green-600' : 'text-orange-600'}`}>
+                                            {item.score}%
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        
+                        <div className="bg-white rounded-xl shadow-lg p-6">
+                            <h2 className="text-xl font-bold text-gray-800 mb-4">Weekly Progress</h2>
+                            <div className="space-y-4">
+                                <div>
+                                    <div className="flex justify-between text-sm mb-1">
+                                        <span className="text-gray-600">Pronunciation</span>
+                                        <span className="font-medium">75%</span>
+                                    </div>
+                                    <div className="w-full bg-gray-200 rounded-full h-3">
+                                        <div className="bg-blue-500 h-3 rounded-full" style={{width: '75%'}}></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className="flex justify-between text-sm mb-1">
+                                        <span className="text-gray-600">Vocabulary</span>
+                                        <span className="font-medium">90%</span>
+                                    </div>
+                                    <div className="w-full bg-gray-200 rounded-full h-3">
+                                        <div className="bg-green-500 h-3 rounded-full" style={{width: '90%'}}></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className="flex justify-between text-sm mb-1">
+                                        <span className="text-gray-600">Conversation</span>
+                                        <span className="font-medium">60%</span>
+                                    </div>
+                                    <div className="w-full bg-gray-200 rounded-full h-3">
+                                        <div className="bg-purple-500 h-3 rounded-full" style={{width: '60%'}}></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        const CourseList = ({ onSelectCourse }) => {
+            return (
+                <div className="animate-fade-in">
+                    <div className="mb-8">
+                        <h1 className="text-3xl font-bold text-gray-800 mb-2">My Courses</h1>
+                        <p className="text-gray-600">Continue learning with structured lessons</p>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {MOCK_COURSES.map(course => (
+                            <div key={course.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+                                <div className="h-32 bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                                    <span className="text-6xl">{course.thumbnail}</span>
+                                </div>
+                                <div className="p-6">
+                                    <h3 className="text-xl font-bold text-gray-800 mb-2">{course.title}</h3>
+                                    <p className="text-gray-600 mb-4 text-sm">{course.description}</p>
+                                    
+                                    <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
+                                        <span className="flex items-center">
+                                            <i className="fas fa-book-open mr-1"></i>
+                                            {course.lessons} lessons
+                                        </span>
+                                        <span className="flex items-center">
+                                            <i className="fas fa-clock mr-1"></i>
+                                            {course.duration}
+                                        </span>
+                                    </div>
+                                    
+                                    <div className="mb-4">
+                                        <div className="flex justify-between text-sm mb-1">
+                                            <span className="text-gray-600">Progress</span>
+                                            <span className="font-medium">{course.progress}%</span>
+                                        </div>
+                                        <div className="w-full bg-gray-200 rounded-full h-2">
+                                            <div 
+                                                className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-300"
+                                                style={{width: `${course.progress}%`}}
+                                            ></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <button
+                                        onClick={() => onSelectCourse(course)}
+                                        className="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-2 rounded-lg hover:opacity-90 transition"
+                                    >
+                                        {course.progress > 0 ? 'Continue Learning' : 'Start Course'}
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+        
+        const PronunciationPractice = () => {
+            const [currentSentenceIndex, setCurrentSentenceIndex] = useState(0);
+            const [isRecording, setIsRecording] = useState(false);
+            const [score, setScore] = useState(null);
+            const [showFeedback, setShowFeedback] = useState(false);
+            const mediaRecorderRef = useRef(null);
+            const audioChunksRef = useRef([]);
+            
+            const currentSentence = MOCK_SENTENCES[currentSentenceIndex];
+            
+            const startRecording = async () => {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorderRef.current = new MediaRecorder(stream);
+                    audioChunksRef.current = [];
+                    
+                    mediaRecorderRef.current.ondataavailable = (event) => {
+                        audioChunksRef.current.push(event.data);
+                    };
+                    
+                    mediaRecorderRef.current.onstop = () => {
+                        // Simulate scoring
+                        const mockScore = Math.floor(Math.random() * 30) + 70;
+                        setScore(mockScore);
+                        setShowFeedback(true);
+                        
+                        // Stop all tracks
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+                    
+                    mediaRecorderRef.current.start();
+                    setIsRecording(true);
+                } catch (error) {
+                    console.error('Error accessing microphone:', error);
+                    alert('Please allow microphone access to practice pronunciation');
+                }
+            };
+            
+            const stopRecording = () => {
+                if (mediaRecorderRef.current && isRecording) {
+                    mediaRecorderRef.current.stop();
+                    setIsRecording(false);
+                }
+            };
+            
+            const nextSentence = () => {
+                setCurrentSentenceIndex((prev) => (prev + 1) % MOCK_SENTENCES.length);
+                setScore(null);
+                setShowFeedback(false);
+            };
+            
+            const playNativeAudio = () => {
+                const utterance = new SpeechSynthesisUtterance(currentSentence.text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            };
+            
+            return (
+                <div className="animate-fade-in max-w-4xl mx-auto">
+                    <div className="mb-8">
+                        <h1 className="text-3xl font-bold text-gray-800 mb-2">Pronunciation Practice</h1>
+                        <p className="text-gray-600">Practice your pronunciation with AI-powered feedback</p>
+                    </div>
+                    
+                    <div className="bg-white rounded-xl shadow-lg p-8">
+                        {/* Sentence Display */}
+                        <div className="mb-8">
+                            <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-6 border border-blue-200">
+                                <div className="flex justify-between items-start mb-3">
+                                    <span className="text-sm font-medium text-gray-500">Sentence {currentSentenceIndex + 1} of {MOCK_SENTENCES.length}</span>
+                                    <button
+                                        onClick={playNativeAudio}
+                                        className="text-blue-600 hover:text-blue-700 transition"
+                                        title="Play native pronunciation"
+                                    >
+                                        <i className="fas fa-volume-up text-xl"></i>
+                                    </button>
+                                </div>
+                                <p className="text-2xl font-semibold text-gray-800 mb-3">{currentSentence.text}</p>
+                                <p className="text-sm text-gray-600 mb-2 italic">{currentSentence.phonetic}</p>
+                                <p className="text-gray-500">Vietnamese: {currentSentence.vietnamese}</p>
+                            </div>
+                        </div>
+                        
+                        {/* Recording Controls */}
+                        <div className="flex justify-center mb-8">
+                            {!isRecording ? (
+                                <button
+                                    onClick={startRecording}
+                                    className="bg-gradient-to-r from-red-500 to-red-600 text-white px-8 py-4 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all"
+                                >
+                                    <i className="fas fa-microphone mr-3"></i>
+                                    <span className="font-semibold">Start Recording</span>
+                                </button>
+                            ) : (
+                                <button
+                                    onClick={stopRecording}
+                                    className="recording text-white px-8 py-4 rounded-full shadow-lg animate-pulse"
+                                >
+                                    <i className="fas fa-stop-circle mr-3"></i>
+                                    <span className="font-semibold">Stop Recording</span>
+                                </button>
+                            )}
+                        </div>
+                        
+                        {/* Waveform Visualization */}
+                        {isRecording && (
+                            <div className="flex justify-center items-center h-16 mb-6">
+                                <div className="flex items-center space-x-1">
+                                    {[...Array(20)].map((_, i) => (
+                                        <div
+                                            key={i}
+                                            className="wave-bar"
+                                            style={{
+                                                height: `${Math.random() * 40 + 10}px`,
+                                                animationDelay: `${i * 0.05}s`
+                                            }}
+                                        ></div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                        
+                        {/* Score Display */}
+                        {showFeedback && score && (
+                            <div className="animate-slide-in">
+                                <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-lg p-6 mb-6">
+                                    <div className="text-center">
+                                        <div className="text-5xl font-bold mb-3" style={{color: score >= 80 ? '#10b981' : score >= 60 ? '#f59e0b' : '#ef4444'}}>
+                                            {score}%
+                                        </div>
+                                        <p className="text-gray-600 mb-4">
+                                            {score >= 80 ? 'Excellent! Your pronunciation is very clear!' : 
+                                             score >= 60 ? 'Good job! Keep practicing to improve further.' : 
+                                             'Nice try! Focus on speaking more clearly and slowly.'}
+                                        </p>
+                                        <div className="grid grid-cols-3 gap-4 mt-4">
+                                            <div>
+                                                <div className="text-sm text-gray-500">Accuracy</div>
+                                                <div className="text-lg font-semibold">{Math.floor(score * 0.9)}%</div>
+                                            </div>
+                                            <div>
+                                                <div className="text-sm text-gray-500">Fluency</div>
+                                                <div className="text-lg font-semibold">{Math.floor(score * 1.05)}%</div>
+                                            </div>
+                                            <div>
+                                                <div className="text-sm text-gray-500">Intonation</div>
+                                                <div className="text-lg font-semibold">{Math.floor(score * 0.95)}%</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div className="flex justify-center space-x-4">
+                                    <button
+                                        onClick={() => {
+                                            setScore(null);
+                                            setShowFeedback(false);
+                                        }}
+                                        className="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition"
+                                    >
+                                        Try Again
+                                    </button>
+                                    <button
+                                        onClick={nextSentence}
+                                        className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-6 py-2 rounded-lg hover:opacity-90 transition"
+                                    >
+                                        Next Sentence →
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+        
+        const AIConversation = () => {
+            const [selectedTopic, setSelectedTopic] = useState(null);
+            const [messages, setMessages] = useState([]);
+            const [inputMessage, setInputMessage] = useState('');
+            const [isTyping, setIsTyping] = useState(false);
+            
+            const startConversation = (topic) => {
+                setSelectedTopic(topic);
+                setMessages([
+                    { role: 'ai', content: `Great! Let's practice "${topic.title}". I'll play the role and help you practice. How can I help you today?` }
+                ]);
+            };
+            
+            const sendMessage = () => {
+                if (!inputMessage.trim()) return;
+                
+                const newMessage = { role: 'user', content: inputMessage };
+                setMessages(prev => [...prev, newMessage]);
+                setInputMessage('');
+                setIsTyping(true);
+                
+                // Simulate AI response
+                setTimeout(() => {
+                    const aiResponses = [
+                        "That's a great question! Let me help you with that.",
+                        "I understand. Could you tell me more about what you need?",
+                        "Excellent pronunciation! Here's another way to say that...",
+                        "Good job! Let's practice this phrase: 'How may I assist you?'",
+                        "Your English is improving! Try using this expression next time..."
+                    ];
+                    const response = aiResponses[Math.floor(Math.random() * aiResponses.length)];
+                    setMessages(prev => [...prev, { role: 'ai', content: response }]);
+                    setIsTyping(false);
+                }, 1500);
+            };
+            
+            if (!selectedTopic) {
+                return (
+                    <div className="animate-fade-in max-w-6xl mx-auto">
+                        <div className="mb-8">
+                            <h1 className="text-3xl font-bold text-gray-800 mb-2">AI Conversation Practice</h1>
+                            <p className="text-gray-600">Practice real-life conversations with AI</p>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {AI_CONVERSATION_TOPICS.map(topic => (
+                                <button
+                                    key={topic.id}
+                                    onClick={() => startConversation(topic)}
+                                    className="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transform hover:scale-105 transition-all text-left"
+                                >
+                                    <div className="text-4xl mb-4">{topic.icon}</div>
+                                    <h3 className="text-xl font-bold text-gray-800 mb-2">{topic.title}</h3>
+                                    <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${
+                                        topic.difficulty === 'beginner' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
+                                    }`}>
+                                        {topic.difficulty}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                );
+            }
+            
+            return (
+                <div className="animate-fade-in max-w-4xl mx-auto">
+                    <div className="mb-6 flex items-center justify-between">
+                        <div>
+                            <h1 className="text-2xl font-bold text-gray-800">AI Conversation: {selectedTopic.title}</h1>
+                            <p className="text-gray-600">Practice your speaking skills</p>
+                        </div>
+                        <button
+                            onClick={() => {
+                                setSelectedTopic(null);
+                                setMessages([]);
+                            }}
+                            className="text-gray-500 hover:text-gray-700"
+                        >
+                            <i className="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <div className="bg-white rounded-xl shadow-lg">
+                        {/* Chat Messages */}
+                        <div className="h-96 overflow-y-auto p-6 space-y-4">
+                            {messages.map((msg, index) => (
+                                <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                    <div className={`max-w-xs lg:max-w-md px-4 py-3 rounded-2xl ${
+                                        msg.role === 'user' 
+                                            ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white' 
+                                            : 'bg-gray-100 text-gray-800'
+                                    }`}>
+                                        {msg.content}
+                                    </div>
+                                </div>
+                            ))}
+                            {isTyping && (
+                                <div className="flex justify-start">
+                                    <div className="bg-gray-100 px-4 py-3 rounded-2xl">
+                                        <div className="flex space-x-2">
+                                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-pulse"></div>
+                                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-pulse" style={{animationDelay: '0.2s'}}></div>
+                                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-pulse" style={{animationDelay: '0.4s'}}></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                        
+                        {/* Input Area */}
+                        <div className="border-t p-4">
+                            <div className="flex space-x-4">
+                                <input
+                                    type="text"
+                                    value={inputMessage}
+                                    onChange={(e) => setInputMessage(e.target.value)}
+                                    onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
+                                    placeholder="Type your message..."
+                                    className="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                />
+                                <button
+                                    onClick={sendMessage}
+                                    className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-6 py-2 rounded-lg hover:opacity-90 transition"
+                                >
+                                    <i className="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        const VocabularyGame = () => {
+            const [selectedSet, setSelectedSet] = useState(null);
+            const [currentWordIndex, setCurrentWordIndex] = useState(0);
+            const [score, setScore] = useState(0);
+            const [gameMode, setGameMode] = useState('quiz'); // quiz, flashcard, match
+            const [selectedAnswer, setSelectedAnswer] = useState(null);
+            const [showResult, setShowResult] = useState(false);
+            
+            const startGame = (set) => {
+                setSelectedSet(set);
+                setCurrentWordIndex(0);
+                setScore(0);
+            };
+            
+            const checkAnswer = (answer) => {
+                setSelectedAnswer(answer);
+                setShowResult(true);
+                
+                if (answer === selectedSet.words[currentWordIndex].vietnamese) {
+                    setScore(score + 20);
+                }
+                
+                setTimeout(() => {
+                    if (currentWordIndex < selectedSet.words.length - 1) {
+                        setCurrentWordIndex(currentWordIndex + 1);
+                        setSelectedAnswer(null);
+                        setShowResult(false);
+                    }
+                }, 2000);
+            };
+            
+            if (!selectedSet) {
+                return (
+                    <div className="animate-fade-in">
+                        <div className="mb-8">
+                            <h1 className="text-3xl font-bold text-gray-800 mb-2">Vocabulary Games</h1>
+                            <p className="text-gray-600">Learn new words through fun games</p>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {VOCABULARY_SETS.map(set => (
+                                <div key={set.id} className="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition">
+                                    <div className="flex items-center justify-between mb-4">
+                                        <h3 className="text-xl font-bold text-gray-800">{set.title}</h3>
+                                        <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">
+                                            {set.words.length} words
+                                        </span>
+                                    </div>
+                                    <p className="text-gray-600 mb-4">Category: {set.category}</p>
+                                    <button
+                                        onClick={() => startGame(set)}
+                                        className="w-full bg-gradient-to-r from-green-500 to-green-600 text-white py-2 rounded-lg hover:opacity-90 transition"
+                                    >
+                                        Start Learning
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                );
+            }
+            
+            const currentWord = selectedSet.words[currentWordIndex];
+            const options = [
+                currentWord.vietnamese,
+                ...selectedSet.words.filter((_, i) => i !== currentWordIndex).slice(0, 3).map(w => w.vietnamese)
+            ].sort(() => Math.random() - 0.5);
+            
+            return (
+                <div className="animate-fade-in max-w-4xl mx-auto">
+                    <div className="mb-6 flex items-center justify-between">
+                        <div>
+                            <h1 className="text-2xl font-bold text-gray-800">{selectedSet.title}</h1>
+                            <p className="text-gray-600">Question {currentWordIndex + 1} of {selectedSet.words.length}</p>
+                        </div>
+                        <div className="flex items-center space-x-4">
+                            <div className="text-2xl font-bold text-green-600">Score: {score}</div>
+                            <button
+                                onClick={() => setSelectedSet(null)}
+                                className="text-gray-500 hover:text-gray-700"
+                            >
+                                <i className="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div className="bg-white rounded-xl shadow-lg p-8">
+                        <div className="text-center mb-8">
+                            <div className="text-4xl font-bold text-gray-800 mb-4">{currentWord.english}</div>
+                            <button className="text-blue-600 hover:text-blue-700">
+                                <i className="fas fa-volume-up text-2xl"></i>
+                            </button>
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-4">
+                            {options.map((option, index) => (
+                                <button
+                                    key={index}
+                                    onClick={() => !showResult && checkAnswer(option)}
+                                    disabled={showResult}
+                                    className={`p-4 rounded-lg text-lg font-medium transition-all ${
+                                        showResult && option === currentWord.vietnamese
+                                            ? 'bg-green-500 text-white'
+                                            : showResult && option === selectedAnswer && option !== currentWord.vietnamese
+                                            ? 'bg-red-500 text-white'
+                                            : 'bg-gray-100 hover:bg-gray-200 text-gray-800'
+                                    }`}
+                                >
+                                    {option}
+                                </button>
+                            ))}
+                        </div>
+                        
+                        {currentWordIndex === selectedSet.words.length - 1 && showResult && (
+                            <div className="mt-8 text-center">
+                                <div className="text-3xl font-bold text-gray-800 mb-2">Quiz Complete!</div>
+                                <div className="text-xl text-gray-600 mb-4">Final Score: {score}/{selectedSet.words.length * 20}</div>
+                                <button
+                                    onClick={() => setSelectedSet(null)}
+                                    className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-6 py-2 rounded-lg hover:opacity-90 transition"
+                                >
+                                    Back to Sets
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+        
+        const LoginPage = ({ onLogin }) => {
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            
+            const handleLogin = (e) => {
+                e.preventDefault();
+                if (email && password) {
+                    onLogin({ name: email.split('@')[0], email });
+                }
+            };
+            
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full animate-fade-in">
+                        <div className="text-center mb-8">
+                            <h1 className="text-3xl font-bold text-gray-800 mb-2">Welcome to EFL Platform</h1>
+                            <p className="text-gray-600">Login to start learning</p>
+                        </div>
+                        
+                        <form onSubmit={handleLogin} className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    placeholder="your@email.com"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                                <input
+                                    type="password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    placeholder="••••••••"
+                                    required
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                className="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 rounded-lg font-semibold hover:opacity-90 transition"
+                            >
+                                Login
+                            </button>
+                        </form>
+                        
+                        <div className="mt-6 text-center">
+                            <p className="text-sm text-gray-600">
+                                Demo credentials: any email & password
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        const App = () => {
+            const [user, setUser] = useState(null);
+            const [currentView, setCurrentView] = useState('dashboard');
+            const [selectedCourse, setSelectedCourse] = useState(null);
+            
+            useEffect(() => {
+                // Check for saved user in localStorage
+                const savedUser = localStorage.getItem('eflUser');
+                if (savedUser) {
+                    setUser(JSON.parse(savedUser));
+                }
+            }, []);
+            
+            const handleLogin = (userData) => {
+                setUser(userData);
+                localStorage.setItem('eflUser', JSON.stringify(userData));
+            };
+            
+            const handleLogout = () => {
+                setUser(null);
+                localStorage.removeItem('eflUser');
+            };
+            
+            if (!user) {
+                return <LoginPage onLogin={handleLogin} />;
+            }
+            
+            const renderView = () => {
+                switch (currentView) {
+                    case 'dashboard':
+                        return <Dashboard user={user} />;
+                    case 'courses':
+                        return <CourseList onSelectCourse={(course) => {
+                            setSelectedCourse(course);
+                            alert(`Opening course: ${course.title}\n\nFull LMS features coming soon!`);
+                        }} />;
+                    case 'pronunciation':
+                        return <PronunciationPractice />;
+                    case 'conversation':
+                        return <AIConversation />;
+                    case 'vocabulary':
+                        return <VocabularyGame />;
+                    default:
+                        return <Dashboard user={user} />;
+                }
+            };
+            
+            return (
+                <div className="min-h-screen bg-gray-50">
+                    <Navbar 
+                        user={user}
+                        currentView={currentView}
+                        setCurrentView={setCurrentView}
+                        onLogout={handleLogout}
+                    />
+                    <div className="max-w-7xl mx-auto px-4 py-8">
+                        {renderView()}
+                    </div>
+                </div>
+            );
+        };
+        
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
