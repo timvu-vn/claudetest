@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EFL Learning Platform - MVP</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -120,9 +125,9 @@
         ];
         
         // Components
-        const Navbar = ({ user, currentView, setCurrentView, onLogout }) => {
+        const Navbar = ({ user, currentView, setCurrentView, onLogout, isDarkMode, toggleDarkMode }) => {
             return (
-                <nav className="bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg">
+                <nav className="bg-gradient-to-r from-blue-600 to-purple-600 dark:from-gray-800 dark:to-gray-900 text-white shadow-lg">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="flex justify-between items-center h-16">
                             <div className="flex items-center space-x-8">
@@ -164,6 +169,13 @@
                                 </div>
                             </div>
                             <div className="flex items-center space-x-4">
+                                <button
+                                    onClick={toggleDarkMode}
+                                    className="bg-white/20 hover:bg-white/30 p-2 rounded-full transition"
+                                    title={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
+                                >
+                                    <i className={`fas ${isDarkMode ? 'fa-sun' : 'fa-moon'}`}></i>
+                                </button>
                                 <div className="flex items-center space-x-2">
                                     <span className="text-sm">🔥 7 day streak</span>
                                 </div>
@@ -201,8 +213,8 @@
             return (
                 <div className="animate-fade-in">
                     <div className="mb-8">
-                        <h1 className="text-3xl font-bold text-gray-800 mb-2">Welcome back, {user.name}! 👋</h1>
-                        <p className="text-gray-600">Keep up the great work! You're making excellent progress.</p>
+                        <h1 className="text-3xl font-bold text-gray-800 dark:text-white mb-2">Welcome back, {user.name}! 👋</h1>
+                        <p className="text-gray-600 dark:text-gray-300">Keep up the great work! You're making excellent progress.</p>
                     </div>
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -244,50 +256,50 @@
                     </div>
                     
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                        <div className="bg-white rounded-xl shadow-lg p-6">
-                            <h2 className="text-xl font-bold text-gray-800 mb-4">Recent Activity</h2>
+                        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                            <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">Recent Activity</h2>
                             <div className="space-y-3">
                                 {recentActivity.map((item, index) => (
-                                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition">
                                         <div>
-                                            <div className="font-medium text-gray-800">{item.activity}</div>
-                                            <div className="text-sm text-gray-500">{item.date}</div>
+                                            <div className="font-medium text-gray-800 dark:text-white">{item.activity}</div>
+                                            <div className="text-sm text-gray-500 dark:text-gray-400">{item.date}</div>
                                         </div>
-                                        <div className={`text-lg font-bold ${item.score >= 80 ? 'text-green-600' : 'text-orange-600'}`}>
+                                        <div className={`text-lg font-bold ${item.score >= 80 ? 'text-green-600 dark:text-green-400' : 'text-orange-600 dark:text-orange-400'}`}>
                                             {item.score}%
                                         </div>
                                     </div>
                                 ))}
                             </div>
                         </div>
-                        
-                        <div className="bg-white rounded-xl shadow-lg p-6">
-                            <h2 className="text-xl font-bold text-gray-800 mb-4">Weekly Progress</h2>
+
+                        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                            <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">Weekly Progress</h2>
                             <div className="space-y-4">
                                 <div>
                                     <div className="flex justify-between text-sm mb-1">
-                                        <span className="text-gray-600">Pronunciation</span>
-                                        <span className="font-medium">75%</span>
+                                        <span className="text-gray-600 dark:text-gray-300">Pronunciation</span>
+                                        <span className="font-medium dark:text-white">75%</span>
                                     </div>
-                                    <div className="w-full bg-gray-200 rounded-full h-3">
+                                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
                                         <div className="bg-blue-500 h-3 rounded-full" style={{width: '75%'}}></div>
                                     </div>
                                 </div>
                                 <div>
                                     <div className="flex justify-between text-sm mb-1">
-                                        <span className="text-gray-600">Vocabulary</span>
-                                        <span className="font-medium">90%</span>
+                                        <span className="text-gray-600 dark:text-gray-300">Vocabulary</span>
+                                        <span className="font-medium dark:text-white">90%</span>
                                     </div>
-                                    <div className="w-full bg-gray-200 rounded-full h-3">
+                                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
                                         <div className="bg-green-500 h-3 rounded-full" style={{width: '90%'}}></div>
                                     </div>
                                 </div>
                                 <div>
                                     <div className="flex justify-between text-sm mb-1">
-                                        <span className="text-gray-600">Conversation</span>
-                                        <span className="font-medium">60%</span>
+                                        <span className="text-gray-600 dark:text-gray-300">Conversation</span>
+                                        <span className="font-medium dark:text-white">60%</span>
                                     </div>
-                                    <div className="w-full bg-gray-200 rounded-full h-3">
+                                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
                                         <div className="bg-purple-500 h-3 rounded-full" style={{width: '60%'}}></div>
                                     </div>
                                 </div>
@@ -302,21 +314,21 @@
             return (
                 <div className="animate-fade-in">
                     <div className="mb-8">
-                        <h1 className="text-3xl font-bold text-gray-800 mb-2">My Courses</h1>
-                        <p className="text-gray-600">Continue learning with structured lessons</p>
+                        <h1 className="text-3xl font-bold text-gray-800 dark:text-white mb-2">My Courses</h1>
+                        <p className="text-gray-600 dark:text-gray-300">Continue learning with structured lessons</p>
                     </div>
-                    
+
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {MOCK_COURSES.map(course => (
-                            <div key={course.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+                            <div key={course.id} className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
                                 <div className="h-32 bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
                                     <span className="text-6xl">{course.thumbnail}</span>
                                 </div>
                                 <div className="p-6">
-                                    <h3 className="text-xl font-bold text-gray-800 mb-2">{course.title}</h3>
-                                    <p className="text-gray-600 mb-4 text-sm">{course.description}</p>
-                                    
-                                    <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
+                                    <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">{course.title}</h3>
+                                    <p className="text-gray-600 dark:text-gray-300 mb-4 text-sm">{course.description}</p>
+
+                                    <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 mb-4">
                                         <span className="flex items-center">
                                             <i className="fas fa-book-open mr-1"></i>
                                             {course.lessons} lessons
@@ -326,20 +338,20 @@
                                             {course.duration}
                                         </span>
                                     </div>
-                                    
+
                                     <div className="mb-4">
                                         <div className="flex justify-between text-sm mb-1">
-                                            <span className="text-gray-600">Progress</span>
-                                            <span className="font-medium">{course.progress}%</span>
+                                            <span className="text-gray-600 dark:text-gray-300">Progress</span>
+                                            <span className="font-medium dark:text-white">{course.progress}%</span>
                                         </div>
-                                        <div className="w-full bg-gray-200 rounded-full h-2">
-                                            <div 
+                                        <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                            <div
                                                 className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-300"
                                                 style={{width: `${course.progress}%`}}
                                             ></div>
                                         </div>
                                     </div>
-                                    
+
                                     <button
                                         onClick={() => onSelectCourse(course)}
                                         className="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-2 rounded-lg hover:opacity-90 transition"
@@ -415,27 +427,27 @@
             return (
                 <div className="animate-fade-in max-w-4xl mx-auto">
                     <div className="mb-8">
-                        <h1 className="text-3xl font-bold text-gray-800 mb-2">Pronunciation Practice</h1>
-                        <p className="text-gray-600">Practice your pronunciation with AI-powered feedback</p>
+                        <h1 className="text-3xl font-bold text-gray-800 dark:text-white mb-2">Pronunciation Practice</h1>
+                        <p className="text-gray-600 dark:text-gray-300">Practice your pronunciation with AI-powered feedback</p>
                     </div>
-                    
-                    <div className="bg-white rounded-xl shadow-lg p-8">
+
+                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8">
                         {/* Sentence Display */}
                         <div className="mb-8">
-                            <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-6 border border-blue-200">
+                            <div className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-lg p-6 border border-blue-200 dark:border-blue-800">
                                 <div className="flex justify-between items-start mb-3">
-                                    <span className="text-sm font-medium text-gray-500">Sentence {currentSentenceIndex + 1} of {MOCK_SENTENCES.length}</span>
+                                    <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Sentence {currentSentenceIndex + 1} of {MOCK_SENTENCES.length}</span>
                                     <button
                                         onClick={playNativeAudio}
-                                        className="text-blue-600 hover:text-blue-700 transition"
+                                        className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition"
                                         title="Play native pronunciation"
                                     >
                                         <i className="fas fa-volume-up text-xl"></i>
                                     </button>
                                 </div>
-                                <p className="text-2xl font-semibold text-gray-800 mb-3">{currentSentence.text}</p>
-                                <p className="text-sm text-gray-600 mb-2 italic">{currentSentence.phonetic}</p>
-                                <p className="text-gray-500">Vietnamese: {currentSentence.vietnamese}</p>
+                                <p className="text-2xl font-semibold text-gray-800 dark:text-white mb-3">{currentSentence.text}</p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2 italic">{currentSentence.phonetic}</p>
+                                <p className="text-gray-500 dark:text-gray-400">Vietnamese: {currentSentence.vietnamese}</p>
                             </div>
                         </div>
                         
@@ -481,28 +493,28 @@
                         {/* Score Display */}
                         {showFeedback && score && (
                             <div className="animate-slide-in">
-                                <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-lg p-6 mb-6">
+                                <div className="bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 rounded-lg p-6 mb-6">
                                     <div className="text-center">
                                         <div className="text-5xl font-bold mb-3" style={{color: score >= 80 ? '#10b981' : score >= 60 ? '#f59e0b' : '#ef4444'}}>
                                             {score}%
                                         </div>
-                                        <p className="text-gray-600 mb-4">
-                                            {score >= 80 ? 'Excellent! Your pronunciation is very clear!' : 
-                                             score >= 60 ? 'Good job! Keep practicing to improve further.' : 
+                                        <p className="text-gray-600 dark:text-gray-300 mb-4">
+                                            {score >= 80 ? 'Excellent! Your pronunciation is very clear!' :
+                                             score >= 60 ? 'Good job! Keep practicing to improve further.' :
                                              'Nice try! Focus on speaking more clearly and slowly.'}
                                         </p>
                                         <div className="grid grid-cols-3 gap-4 mt-4">
                                             <div>
-                                                <div className="text-sm text-gray-500">Accuracy</div>
-                                                <div className="text-lg font-semibold">{Math.floor(score * 0.9)}%</div>
+                                                <div className="text-sm text-gray-500 dark:text-gray-400">Accuracy</div>
+                                                <div className="text-lg font-semibold dark:text-white">{Math.floor(score * 0.9)}%</div>
                                             </div>
                                             <div>
-                                                <div className="text-sm text-gray-500">Fluency</div>
-                                                <div className="text-lg font-semibold">{Math.floor(score * 1.05)}%</div>
+                                                <div className="text-sm text-gray-500 dark:text-gray-400">Fluency</div>
+                                                <div className="text-lg font-semibold dark:text-white">{Math.floor(score * 1.05)}%</div>
                                             </div>
                                             <div>
-                                                <div className="text-sm text-gray-500">Intonation</div>
-                                                <div className="text-lg font-semibold">{Math.floor(score * 0.95)}%</div>
+                                                <div className="text-sm text-gray-500 dark:text-gray-400">Intonation</div>
+                                                <div className="text-lg font-semibold dark:text-white">{Math.floor(score * 0.95)}%</div>
                                             </div>
                                         </div>
                                     </div>
@@ -572,21 +584,21 @@
                 return (
                     <div className="animate-fade-in max-w-6xl mx-auto">
                         <div className="mb-8">
-                            <h1 className="text-3xl font-bold text-gray-800 mb-2">AI Conversation Practice</h1>
-                            <p className="text-gray-600">Practice real-life conversations with AI</p>
+                            <h1 className="text-3xl font-bold text-gray-800 dark:text-white mb-2">AI Conversation Practice</h1>
+                            <p className="text-gray-600 dark:text-gray-300">Practice real-life conversations with AI</p>
                         </div>
-                        
+
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             {AI_CONVERSATION_TOPICS.map(topic => (
                                 <button
                                     key={topic.id}
                                     onClick={() => startConversation(topic)}
-                                    className="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transform hover:scale-105 transition-all text-left"
+                                    className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 hover:shadow-xl transform hover:scale-105 transition-all text-left"
                                 >
                                     <div className="text-4xl mb-4">{topic.icon}</div>
-                                    <h3 className="text-xl font-bold text-gray-800 mb-2">{topic.title}</h3>
+                                    <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">{topic.title}</h3>
                                     <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${
-                                        topic.difficulty === 'beginner' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
+                                        topic.difficulty === 'beginner' ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300' : 'bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300'
                                     }`}>
                                         {topic.difficulty}
                                     </span>
@@ -596,34 +608,34 @@
                     </div>
                 );
             }
-            
+
             return (
                 <div className="animate-fade-in max-w-4xl mx-auto">
                     <div className="mb-6 flex items-center justify-between">
                         <div>
-                            <h1 className="text-2xl font-bold text-gray-800">AI Conversation: {selectedTopic.title}</h1>
-                            <p className="text-gray-600">Practice your speaking skills</p>
+                            <h1 className="text-2xl font-bold text-gray-800 dark:text-white">AI Conversation: {selectedTopic.title}</h1>
+                            <p className="text-gray-600 dark:text-gray-300">Practice your speaking skills</p>
                         </div>
                         <button
                             onClick={() => {
                                 setSelectedTopic(null);
                                 setMessages([]);
                             }}
-                            className="text-gray-500 hover:text-gray-700"
+                            className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
                         >
                             <i className="fas fa-times text-xl"></i>
                         </button>
                     </div>
-                    
-                    <div className="bg-white rounded-xl shadow-lg">
+
+                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg">
                         {/* Chat Messages */}
                         <div className="h-96 overflow-y-auto p-6 space-y-4">
                             {messages.map((msg, index) => (
                                 <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                                     <div className={`max-w-xs lg:max-w-md px-4 py-3 rounded-2xl ${
-                                        msg.role === 'user' 
-                                            ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white' 
-                                            : 'bg-gray-100 text-gray-800'
+                                        msg.role === 'user'
+                                            ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white'
+                                            : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white'
                                     }`}>
                                         {msg.content}
                                     </div>
@@ -631,7 +643,7 @@
                             ))}
                             {isTyping && (
                                 <div className="flex justify-start">
-                                    <div className="bg-gray-100 px-4 py-3 rounded-2xl">
+                                    <div className="bg-gray-100 dark:bg-gray-700 px-4 py-3 rounded-2xl">
                                         <div className="flex space-x-2">
                                             <div className="w-2 h-2 bg-gray-400 rounded-full animate-pulse"></div>
                                             <div className="w-2 h-2 bg-gray-400 rounded-full animate-pulse" style={{animationDelay: '0.2s'}}></div>
@@ -641,9 +653,9 @@
                                 </div>
                             )}
                         </div>
-                        
+
                         {/* Input Area */}
-                        <div className="border-t p-4">
+                        <div className="border-t dark:border-gray-700 p-4">
                             <div className="flex space-x-4">
                                 <input
                                     type="text"
@@ -651,7 +663,7 @@
                                     onChange={(e) => setInputMessage(e.target.value)}
                                     onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
                                     placeholder="Type your message..."
-                                    className="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="flex-1 px-4 py-2 border dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-800 dark:text-white"
                                 />
                                 <button
                                     onClick={sendMessage}
@@ -701,20 +713,20 @@
                 return (
                     <div className="animate-fade-in">
                         <div className="mb-8">
-                            <h1 className="text-3xl font-bold text-gray-800 mb-2">Vocabulary Games</h1>
-                            <p className="text-gray-600">Learn new words through fun games</p>
+                            <h1 className="text-3xl font-bold text-gray-800 dark:text-white mb-2">Vocabulary Games</h1>
+                            <p className="text-gray-600 dark:text-gray-300">Learn new words through fun games</p>
                         </div>
-                        
+
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {VOCABULARY_SETS.map(set => (
-                                <div key={set.id} className="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition">
+                                <div key={set.id} className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition">
                                     <div className="flex items-center justify-between mb-4">
-                                        <h3 className="text-xl font-bold text-gray-800">{set.title}</h3>
-                                        <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">
+                                        <h3 className="text-xl font-bold text-gray-800 dark:text-white">{set.title}</h3>
+                                        <span className="bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-3 py-1 rounded-full text-sm">
                                             {set.words.length} words
                                         </span>
                                     </div>
-                                    <p className="text-gray-600 mb-4">Category: {set.category}</p>
+                                    <p className="text-gray-600 dark:text-gray-300 mb-4">Category: {set.category}</p>
                                     <button
                                         onClick={() => startGame(set)}
                                         className="w-full bg-gradient-to-r from-green-500 to-green-600 text-white py-2 rounded-lg hover:opacity-90 transition"
@@ -727,39 +739,39 @@
                     </div>
                 );
             }
-            
+
             const currentWord = selectedSet.words[currentWordIndex];
             const options = [
                 currentWord.vietnamese,
                 ...selectedSet.words.filter((_, i) => i !== currentWordIndex).slice(0, 3).map(w => w.vietnamese)
             ].sort(() => Math.random() - 0.5);
-            
+
             return (
                 <div className="animate-fade-in max-w-4xl mx-auto">
                     <div className="mb-6 flex items-center justify-between">
                         <div>
-                            <h1 className="text-2xl font-bold text-gray-800">{selectedSet.title}</h1>
-                            <p className="text-gray-600">Question {currentWordIndex + 1} of {selectedSet.words.length}</p>
+                            <h1 className="text-2xl font-bold text-gray-800 dark:text-white">{selectedSet.title}</h1>
+                            <p className="text-gray-600 dark:text-gray-300">Question {currentWordIndex + 1} of {selectedSet.words.length}</p>
                         </div>
                         <div className="flex items-center space-x-4">
-                            <div className="text-2xl font-bold text-green-600">Score: {score}</div>
+                            <div className="text-2xl font-bold text-green-600 dark:text-green-400">Score: {score}</div>
                             <button
                                 onClick={() => setSelectedSet(null)}
-                                className="text-gray-500 hover:text-gray-700"
+                                className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
                             >
                                 <i className="fas fa-times text-xl"></i>
                             </button>
                         </div>
                     </div>
-                    
-                    <div className="bg-white rounded-xl shadow-lg p-8">
+
+                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8">
                         <div className="text-center mb-8">
-                            <div className="text-4xl font-bold text-gray-800 mb-4">{currentWord.english}</div>
-                            <button className="text-blue-600 hover:text-blue-700">
+                            <div className="text-4xl font-bold text-gray-800 dark:text-white mb-4">{currentWord.english}</div>
+                            <button className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300">
                                 <i className="fas fa-volume-up text-2xl"></i>
                             </button>
                         </div>
-                        
+
                         <div className="grid grid-cols-2 gap-4">
                             {options.map((option, index) => (
                                 <button
@@ -771,18 +783,18 @@
                                             ? 'bg-green-500 text-white'
                                             : showResult && option === selectedAnswer && option !== currentWord.vietnamese
                                             ? 'bg-red-500 text-white'
-                                            : 'bg-gray-100 hover:bg-gray-200 text-gray-800'
+                                            : 'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-800 dark:text-white'
                                     }`}
                                 >
                                     {option}
                                 </button>
                             ))}
                         </div>
-                        
+
                         {currentWordIndex === selectedSet.words.length - 1 && showResult && (
                             <div className="mt-8 text-center">
-                                <div className="text-3xl font-bold text-gray-800 mb-2">Quiz Complete!</div>
-                                <div className="text-xl text-gray-600 mb-4">Final Score: {score}/{selectedSet.words.length * 20}</div>
+                                <div className="text-3xl font-bold text-gray-800 dark:text-white mb-2">Quiz Complete!</div>
+                                <div className="text-xl text-gray-600 dark:text-gray-300 mb-4">Final Score: {score}/{selectedSet.words.length * 20}</div>
                                 <button
                                     onClick={() => setSelectedSet(null)}
                                     className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-6 py-2 rounded-lg hover:opacity-90 transition"
@@ -860,29 +872,48 @@
             const [user, setUser] = useState(null);
             const [currentView, setCurrentView] = useState('dashboard');
             const [selectedCourse, setSelectedCourse] = useState(null);
-            
+            const [isDarkMode, setIsDarkMode] = useState(false);
+
             useEffect(() => {
                 // Check for saved user in localStorage
                 const savedUser = localStorage.getItem('eflUser');
                 if (savedUser) {
                     setUser(JSON.parse(savedUser));
                 }
+
+                // Check for saved dark mode preference
+                const savedDarkMode = localStorage.getItem('eflDarkMode');
+                if (savedDarkMode === 'true') {
+                    setIsDarkMode(true);
+                    document.documentElement.classList.add('dark');
+                }
             }, []);
-            
+
+            const toggleDarkMode = () => {
+                setIsDarkMode(!isDarkMode);
+                if (!isDarkMode) {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('eflDarkMode', 'true');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('eflDarkMode', 'false');
+                }
+            };
+
             const handleLogin = (userData) => {
                 setUser(userData);
                 localStorage.setItem('eflUser', JSON.stringify(userData));
             };
-            
+
             const handleLogout = () => {
                 setUser(null);
                 localStorage.removeItem('eflUser');
             };
-            
+
             if (!user) {
                 return <LoginPage onLogin={handleLogin} />;
             }
-            
+
             const renderView = () => {
                 switch (currentView) {
                     case 'dashboard':
@@ -902,14 +933,16 @@
                         return <Dashboard user={user} />;
                 }
             };
-            
+
             return (
-                <div className="min-h-screen bg-gray-50">
-                    <Navbar 
+                <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+                    <Navbar
                         user={user}
                         currentView={currentView}
                         setCurrentView={setCurrentView}
                         onLogout={handleLogout}
+                        isDarkMode={isDarkMode}
+                        toggleDarkMode={toggleDarkMode}
                     />
                     <div className="max-w-7xl mx-auto px-4 py-8">
                         {renderView()}
